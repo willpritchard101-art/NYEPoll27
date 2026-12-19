@@ -11,7 +11,7 @@
     --turq:#3d92dc; --sea:#1b56a3; --deep:#0f356a; --coral:#ff6f59; --orange:#ff9a3c;
     --poh:#C8102E; --poh-ink:#C8102E; --poh-soft:#fde5e8; --leaf:#3f9a45; --gold:#ffc94d;
     --win-bg:#fff2c6; --win-ink:#6e4300; --win-line:#f2b733;
-    --bar-bg:#efe5d2; --note-bg:#f7e7c6; --note-line:#d4b47c; --note-ink:#4a3a22;
+    --bar-bg:#efe5d2; --note-bg:#ffffff; --note-line:#c9cdd2; --note-ink:#24303a;
     --pc-bg:linear-gradient(170deg,#fff4e6 0%,#ffe3c4 100%); --pc-line:#f5b27e; --pc-glow:rgba(255,120,40,.35); --pc-ink:#9a3a0a;
     --wt-bg:linear-gradient(170deg,#eef6fd 0%,#d3e7f8 100%); --wt-line:#94c3ec; --wt-glow:rgba(61,146,220,.32); --wt-ink:#17498c;
     --hero:linear-gradient(180deg,#3b2a6d 0%,#a8325d 34%,#ee6a3e 62%,#f9a94b 78%,#ffd27a 92%);
@@ -26,7 +26,7 @@
       --sand:#071827; --sand-2:#0d2438; --card:#11283c; --ink:#eaf3f8; --muted:#a8bccb; --line:#24425c;
       --sea:#8cc2f2; --turq:#5aa7ea; --poh-ink:#ff6b7c; --poh-soft:#3a1720;
       --win-bg:#3b2f10; --win-ink:#ffdc8a; --win-line:#c79a2c;
-      --bar-bg:#1c3850; --note-bg:#2a2418; --note-line:#8a7146; --note-ink:#f3e3c3;
+      --bar-bg:#1c3850; --note-bg:#16212c; --note-line:#4a5866; --note-ink:#e6edf3;
       --pc-bg:linear-gradient(170deg,#2b1a12 0%,#3a1f10 100%); --pc-line:#8a4a22; --pc-glow:rgba(255,110,40,.28); --pc-ink:#ffb27a;
       --wt-bg:linear-gradient(170deg,#0c2440 0%,#0e2f55 100%); --wt-line:#24548a; --wt-glow:rgba(70,150,230,.25); --wt-ink:#9fcdf5;
       --hero:linear-gradient(180deg,#070b24 0%,#151b4a 40%,#25306a 66%,#334a85 82%,#3f6694 94%);
@@ -216,10 +216,7 @@
   textarea{
     display:block;width:100%;padding:12px 14px;resize:vertical;min-height:120px;
     font:19px/1.45 var(--hand);color:var(--note-ink);
-    background:
-      radial-gradient(circle at 20% 30%,rgba(160,120,60,.10) 1px,transparent 1.5px) 0 0/14px 14px,
-      radial-gradient(circle at 70% 70%,rgba(160,120,60,.08) 1px,transparent 1.5px) 0 0/19px 19px,
-      var(--note-bg);
+    background:var(--note-bg);
     border:2.5px dashed var(--note-line);border-radius:22px;
   }
   textarea.small{min-height:80px}
