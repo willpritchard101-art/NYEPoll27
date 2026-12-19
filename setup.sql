@@ -1,4 +1,4 @@
--- Food poll tables (food_votes, food_notes) for /Taiko-poll/food/
+-- Food poll tables (food_votes, food_notes) for /NYEPoll27/
 -- Run once in Supabase: Dashboard -> SQL Editor -> New query -> paste -> Run.
 -- Safe to re-run. Does not touch the existing `votes` table.
 
