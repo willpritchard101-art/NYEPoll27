@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Trip Food Poll</title>
+<style>
+  :root{
+    --bg:#f7f7f5; --card:#fff; --ink:#1d1f1e; --muted:#6b706d; --line:#e4e5e1;
+    --accent:#1f7a5a; --accent-soft:#e6f3ee; --win:#f4b740; --win-soft:#fff6e0;
+    --vegan:#3d8b37; --danger:#c0392b; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(90px + env(safe-area-inset-bottom));
+  }
+  main{max-width:720px;margin:0 auto;padding:16px}
+  header{padding:22px 16px 6px;max-width:720px;margin:0 auto}
+  header h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+  header p{margin:0;color:var(--muted)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+  .namecard{margin-top:14px}
+  .namecard label{display:block;font-weight:600;margin-bottom:6px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  input[type=text]{
+    flex:1 1 180px;min-width:0;font:inherit;padding:11px 12px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;
+  }
+  input[type=text]:focus{outline:2px solid var(--accent);border-color:transparent}
+  button{
+    font:inherit;font-weight:600;border:none;border-radius:10px;padding:11px 16px;cursor:pointer;
+    background:var(--accent);color:#fff;
+  }
+  button.ghost{background:transparent;color:var(--accent);padding:6px 8px}
+  button:disabled{opacity:.55;cursor:default}
+  .whoami{font-weight:600}
+  .hint{color:var(--muted);font-size:13px;margin-top:6px}
+  .err{color:var(--danger);font-size:13px;margin-top:6px;min-height:1em}
+
+  .status{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+  .chip b{color:var(--ink)}
+  .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bbb;margin-right:5px;vertical-align:1px}
+  .live-dot.on{background:#2ecc71}
+  .voters{margin-top:10px;font-size:13px;color:var(--muted)}
+  .voters span{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 9px;margin:3px 4px 0 0;font-weight:600}
+
+  nav.jump{position:sticky;top:0;z-index:5;background:rgba(247,247,245,.95);backdrop-filter:blur(6px);
+    display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line)}
+  nav.jump a{flex:0 0 auto;text-decoration:none;color:var(--ink);font-size:13px;font-weight:600;
+    background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+
+  .trip{margin-top:26px;scroll-margin-top:60px}
+  .trip h2{font-size:21px;margin:0}
+  .trip .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+
+  .sect{margin-top:18px}
+  .sect-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+  .sect-head h3{font-size:16px;margin:0}
+  .limit{font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .limit.full{background:var(--accent);color:#fff}
+
+  .meal{
+    display:block;position:relative;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:12px 12px 10px 48px;margin-bottom:8px;cursor:pointer;
+    transition:border-color .12s,background .12s;
+  }
+  .meal input{position:absolute;left:14px;top:14px;width:20px;height:20px;accent-color:var(--accent);margin:0}
+  .meal.checked{border-color:var(--accent);background:#fbfefd}
+  .meal.disabled{cursor:not-allowed}
+  .meal.disabled .meal-name{color:var(--muted)}
+  .meal.winning{box-shadow:inset 4px 0 0 var(--win)}
+  .meal-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .meal-name{font-weight:600}
+  .code{display:inline-block;min-width:20px;font-size:12px;font-weight:700;color:var(--muted);margin-right:4px}
+  .badge{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;background:var(--win-soft);color:#8a5a00;border:1px solid var(--win)}
+  .badge.tied{background:#f1f1ef;color:var(--muted);border-color:var(--line)}
+  .vegan{font-size:12.5px;color:var(--vegan);margin-top:3px}
+  .vegan b{font-weight:700}
+  .bar{height:6px;background:#eeefec;border-radius:999px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:999px;width:0;transition:width .3s}
+  .meal.winning .bar i{background:var(--win)}
+  .tally{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);margin-top:4px}
+  .tally .who{text-align:right}
+
+  .locked{background:var(--card);border:1px dashed #cfd2cc;border-radius:var(--radius);padding:12px 14px}
+  .locked .lk{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .locked ul{margin:6px 0 0;padding-left:18px}
+  .locked li{margin:3px 0}
+
+  .savebar{
+    position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1px solid var(--line);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .savebar .inner{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .savebar .msg{font-size:13.5px;color:var(--muted)}
+  .savebar .msg.dirty{color:#8a5a00;font-weight:600}
+  .savebar button{flex:0 0 auto;padding:12px 20px}
+  footer{max-width:720px;margin:24px auto 0;padding:0 16px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Trip Food Poll</h1>
+  <p>Tick the meals you want, then hit <b>Save my picks</b>. Results update live.</p>
+</header>
+
+<main>
+  <div class="card namecard" id="nameCard">
+    <div id="nameEntry">
+      <label for="nameInput">Your first name</label>
+      <div class="row">
+        <input type="text" id="nameInput" autocomplete="given-name" maxlength="30" placeholder="e.g. Sam">
+        <button id="nameGo">Start</button>
+      </div>
+      <div class="err" id="nameErr"></div>
+    </div>
+    <div id="nameShow" hidden>
+      <div class="row" style="justify-content:space-between">
+        <div>Voting as <span class="whoami" id="whoami"></span></div>
+        <button class="ghost" id="nameChange">Not you?</button>
+      </div>
+      <div class="hint">Saving again with the same name updates your picks.</div>
+    </div>
+    <div class="status">
+      <span class="chip"><span class="live-dot" id="liveDot"></span><span id="liveText">Connecting…</span></span>
+      <span class="chip"><b id="voterCount">0</b> voted</span>
+    </div>
+    <div class="voters" id="voterList"></div>
+  </div>
+</main>
+
+<nav class="jump" id="jump"></nav>
+<main id="trips"></main>
+
+<footer>One vegan in each group, so every meal lists a vegan swap. Check labels on bread, naan, pastry and noodles.</footer>
+
+<div class="savebar">
+  <div class="inner">
+    <div class="msg" id="saveMsg">Enter your name to vote</div>
+    <button id="saveBtn" disabled>Save my picks</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10"></script>
+<script>
+const SUPABASE_URL = 'https://fwntazfklsekvrgrnixb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_PQ56TeD9EecZ5euh3sHATA_fC69tKU8';
+const TABLE = 'food_votes';
+const NAME_KEY = 'foodPollName';
+
+const TRIPS = [
+  {
+    id: 'pc', title: 'Port Charles', sub: 'BBQ · 6 people',
+    sections: [
+      { id: 'pc-din', title: 'Dinners', pick: 2, meals: [
+        { id: 'pc-1', code: '1', name: 'BBQ burgers + wedges + coleslaw', vegan: 'Vegan patties, vegan buns, slaw with vegan mayo' },
+        { id: 'pc-2', code: '2', name: 'Marinated chicken/steak skewers + corn + foil spuds', vegan: 'Marinated tofu & veg skewers' },
+        { id: 'pc-3', code: '3', name: 'Sausage & onion hot dogs + potato salad', vegan: 'Vegan sausages; potato salad with vegan mayo' },
+        { id: 'pc-4', code: '4', name: 'BBQ steak/chicken fajitas', vegan: 'Marinated tofu or black beans, vegan cheese, guac' },
+      ]},
+      { id: 'pc-lun', title: 'Lunches', pick: 2, meals: [
+        { id: 'pc-5', code: '5', name: 'Leftover BBQ sausage/patty sandwiches', vegan: 'Leftover vegan sausages/patties' },
+        { id: 'pc-6', code: '6', name: 'Wrap & sandwich bar', vegan: 'Hummus, falafel, vegan cheese & deli slices' },
+        { id: 'pc-7', code: '7', name: 'Snack platter', vegan: 'Hummus, crackers, veg sticks, vegan cheese, fruit' },
+      ]},
+    ],
+    locked: {
+      title: 'Breakfast (locked in)',
+      items: [
+        { name: 'BBQ fry-up', vegan: 'Vegan sausages, tofu scramble, mushrooms, hash browns' },
+        { name: 'Bacon & egg rolls', vegan: 'Vegan sausage or tofu rolls' },
+      ]
+    }
+  },
+  {
+    id: 'wt', title: 'Whitianga', sub: 'Stove + oven only · 8–9 people',
+    sections: [
+      { id: 'wt-din', title: 'Dinners', pick: 3, meals: [
+        { id: 'wt-A', code: 'A', name: 'Chilli con carne + rice + corn chips', vegan: 'Vegan mince or extra beans; vegan cheese' },
+        { id: 'wt-B', code: 'B', name: 'Naan/flatbread pizzas', vegan: 'Vegan cheese + veg toppings on dairy-free bases' },
+        { id: 'wt-C', code: 'C', name: 'Chicken/beef stir-fry noodles', vegan: 'Tofu instead of meat; egg-free noodles' },
+        { id: 'wt-D', code: 'D', name: 'Butter chicken/korma + rice + naan', vegan: 'Chickpea curry with coconut cream; dairy-free naan' },
+        { id: 'wt-E', code: 'E', name: 'Pasta bolognese + garlic bread', vegan: 'Vegan mince or lentil bolognese; garlic bread with vegan butter' },
+        { id: 'wt-F', code: 'F', name: 'Fish & chips night (takeaway)', vegan: 'Chips + battered veg/vegan fish (ask about fryer oil)' },
+      ]},
+      { id: 'wt-lun', title: 'Lunches', pick: 3, meals: [
+        { id: 'wt-G', code: 'G', name: 'Pasta salad', vegan: 'Vinaigrette or vegan mayo dressing' },
+        { id: 'wt-H', code: 'H', name: 'Wrap & sandwich bar', vegan: 'Hummus, falafel, vegan cheese & deli slices' },
+        { id: 'wt-I', code: 'I', name: 'Bakery pies/sausage rolls', vegan: 'Vegan pies / vegan sausage rolls' },
+        { id: 'wt-J', code: 'J', name: 'Snack platter', vegan: 'Hummus, crackers, veg sticks, vegan cheese, fruit' },
+      ]},
+    ],
+    locked: {
+      title: 'Breakfast (locked in)',
+      items: [
+        { name: 'Fry-up', vegan: 'Vegan sausages, tofu scramble, beans, mushrooms' },
+        { name: 'Pancakes', vegan: 'Egg-free batter with plant milk' },
+        { name: 'Bacon & egg rolls', vegan: 'Vegan sausage or tofu rolls' },
+        { name: 'Cereal & toast day', vegan: 'Plant milk + vegan spread' },
+      ]
+    }
+  }
+];
+
+// Lookup tables
+const SECTION_OF = {};   // mealId -> section
+const ALL_SECTIONS = [];
+TRIPS.forEach(t => t.sections.forEach(s => { ALL_SECTIONS.push(s); s.meals.forEach(m => SECTION_OF[m.id] = s); }));
+
+let db = null;
+let voterName = '';
+let mine = new Set();       // current (possibly unsaved) picks
+let savedMine = new Set();  // what's in the DB for me
+let rows = {};              // name -> array of meal ids
+let loadErrorShown = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function normalizeName(raw){
+  return raw.trim().replace(/\s+/g, ' ')
+    .split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+}
+function setsEqual(a, b){ if(a.size !== b.size) return false; for(const x of a) if(!b.has(x)) return false; return true; }
+function cleanPicks(arr){
+  // keep only known meal ids, and at most N per section
+  const out = []; const per = {};
+  (Array.isArray(arr) ? arr : []).forEach(id => {
+    const s = SECTION_OF[id]; if(!s) return;
+    per[s.id] = (per[s.id] || 0) + 1;
+    if(per[s.id] <= s.pick && !out.includes(id)) out.push(id);
+  });
+  return out;
+}
+
+// ---------- Rendering ----------
+function buildPage(){
+  $('jump').innerHTML = TRIPS.map(t => `<a href="#trip-${t.id}">${esc(t.title)}</a>`).join('');
+  $('trips').innerHTML = TRIPS.map(t => `
+    <section class="trip" id="trip-${t.id}">
+      <h2>${esc(t.title)}</h2>
+      <div class="sub">${esc(t.sub)}</div>
+      ${t.sections.map(s => `
+        <div class="sect" data-sect="${s.id}">
+          <div class="sect-head">
+            <h3>${esc(s.title)}</h3>
+            <span class="limit" id="lim-${s.id}">Pick ${s.pick}</span>
+          </div>
+          ${s.meals.map(m => `
+            <label class="meal" id="meal-${m.id}">
+              <input type="checkbox" value="${m.id}">
+              <div class="meal-top">
+                <div class="meal-name"><span class="code">${esc(m.code)}</span>${esc(m.name)}</div>
+                <span class="badge" hidden></span>
+              </div>
+              <div class="vegan"><b>Vegan swap:</b> ${esc(m.vegan)}</div>
+              <div class="bar"><i></i></div>
+              <div class="tally"><span class="n">0 votes</span><span class="who"></span></div>
+            </label>`).join('')}
+        </div>`).join('')}
+      <div class="sect">
+        <div class="locked">
+          <div class="lk">${esc(t.locked.title)}</div>
+          <ul>${t.locked.items.map(i => `<li>${esc(i.name)}<div class="vegan"><b>Vegan swap:</b> ${esc(i.vegan)}</div></li>`).join('')}</ul>
+        </div>
+      </div>
+    </section>`).join('');
+
+  document.querySelectorAll('.meal input').forEach(cb => cb.addEventListener('change', onTick));
+}
+
+function onTick(e){
+  const cb = e.target, id = cb.value, sect = SECTION_OF[id];
+  if(!voterName){
+    cb.checked = false;
+    $('nameInput').focus();
+    $('nameErr').textContent = 'Enter your first name first.';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if(cb.checked){
+    const count = sect.meals.filter(m => mine.has(m.id)).length;
+    if(count >= sect.pick){
+      cb.checked = false;
+      alert(`You can only pick ${sect.pick} ${sect.title.toLowerCase()} here. Untick one first.`);
+      return;
+    }
+    mine.add(id);
+  } else {
+    mine.delete(id);
+  }
+  render();
+}
+
+function computeTally(){
+  const tally = {}; const who = {};
+  Object.entries(rows).forEach(([name, picks]) => {
+    picks.forEach(id => { tally[id] = (tally[id] || 0) + 1; (who[id] = who[id] || []).push(name); });
+  });
+  return { tally, who };
+}
+
+function winnersFor(sect, tally){
+  // Top N meals by votes. If there's a tie across the cut-off, those tied are marked "tied".
+  const counts = sect.meals.map(m => tally[m.id] || 0).filter(n => n > 0).sort((a, b) => b - a);
+  const res = {};
+  if(!counts.length) return res;
+  const cut = counts[Math.min(sect.pick, counts.length) - 1];
+  const atOrAbove = sect.meals.filter(m => (tally[m.id] || 0) >= cut && (tally[m.id] || 0) > 0);
+  const overflow = atOrAbove.length > sect.pick;
+  atOrAbove.forEach(m => {
+    const n = tally[m.id] || 0;
+    res[m.id] = (overflow && n === cut) ? 'tied' : 'win';
+  });
+  return res;
+}
+
+function render(){
+  const { tally, who } = computeTally();
+  const voters = Object.keys(rows).filter(n => rows[n].length).sort((a, b) => a.localeCompare(b));
+  $('voterCount').textContent = voters.length;
+  $('voterList').innerHTML = voters.length
+    ? 'Voted: ' + voters.map(n => `<span>${esc(n)}</span>`).join('')
+    : 'No votes yet.';
+
+  ALL_SECTIONS.forEach(sect => {
+    const win = winnersFor(sect, tally);
+    const max = Math.max(1, ...sect.meals.map(m => tally[m.id] || 0));
+    const chosen = sect.meals.filter(m => mine.has(m.id)).length;
+    const full = chosen >= sect.pick;
+    const lim = $('lim-' + sect.id);
+    lim.textContent = voterName ? `Pick ${sect.pick} · ${chosen}/${sect.pick}` : `Pick ${sect.pick}`;
+    lim.classList.toggle('full', voterName && full);
+
+    sect.meals.forEach(m => {
+      const el = $('meal-' + m.id);
+      const cb = el.querySelector('input');
+      const on = mine.has(m.id);
+      const n = tally[m.id] || 0;
+      cb.checked = on;
+      cb.disabled = !on && full;
+      el.classList.toggle('checked', on);
+      el.classList.toggle('disabled', cb.disabled);
+      el.classList.toggle('winning', win[m.id] === 'win');
+      const badge = el.querySelector('.badge');
+      if(win[m.id]){
+        badge.hidden = false;
+        badge.textContent = win[m.id] === 'win' ? 'Winning' : 'Tied';
+        badge.classList.toggle('tied', win[m.id] === 'tied');
+      } else badge.hidden = true;
+      el.querySelector('.bar i').style.width = (n / max * 100) + '%';
+      el.querySelector('.n').textContent = n + (n === 1 ? ' vote' : ' votes');
+      el.querySelector('.who').textContent = (who[m.id] || []).sort().join(', ');
+    });
+  });
+  renderSaveBar();
+}
+
+function renderSaveBar(){
+  const msg = $('saveMsg'), btn = $('saveBtn');
+  if(!voterName){ msg.textContent = 'Enter your name to vote'; msg.className = 'msg'; btn.disabled = true; return; }
+  const dirty = !setsEqual(mine, savedMine);
+  btn.disabled = !dirty || btn.dataset.busy === '1';
+  if(dirty){ msg.textContent = 'Unsaved changes'; msg.className = 'msg dirty'; }
+  else { msg.textContent = (voterName in rows) ? 'Your picks are saved ✓' : 'Tick some meals, then save'; msg.className = 'msg'; }
+}
+
+// ---------- Data ----------
+async function loadAll(){
+  if(!db) return false;
+  try{
+    const { data, error } = await db.from(TABLE).select('name, picks');
+    if(error) throw error;
+    const next = {};
+    (data || []).forEach(r => { next[r.name] = cleanPicks(r.picks); });
+    rows = next;
+    loadErrorShown = false;
+    return true;
+  }catch(e){
+    console.error('Load failed', e);
+    setLive(false, 'Offline');
+    if(!loadErrorShown){
+      loadErrorShown = true;
+      alert('Could not load the poll results: ' + (e.message || e) + '\nCheck your connection and refresh.');
+    }
+    return false;
+  }
+}
+
+async function save(){
+  if(!voterName) return;
+  const btn = $('saveBtn');
+  btn.dataset.busy = '1'; btn.disabled = true; btn.textContent = 'Saving…';
+  const picks = Array.from(mine);
+  try{
+    if(!db) throw new Error('Database library did not load');
+    const { error } = await db.from(TABLE).upsert(
+      { name: voterName, picks, updated_at: new Date().toISOString() },
+      { onConflict: 'name' }
+    );
+    if(error) throw error;
+    savedMine = new Set(picks);
+    rows[voterName] = picks;
+    await loadAll();
+  }catch(e){
+    console.error('Save failed', e);
+    alert('Your picks did NOT save: ' + (e.message || e) + '\nPlease try again.');
+  }finally{
+    btn.dataset.busy = ''; btn.textContent = 'Save my picks';
+    render();
+  }
+}
+
+function setLive(on, text){
+  $('liveDot').classList.toggle('on', on);
+  $('liveText').textContent = text;
+}
+
+function startRealtime(){
+  try{
+    db.channel('food_votes_live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: TABLE }, async () => {
+        if(await loadAll()) render();
+      })
+      .subscribe(status => {
+        if(status === 'SUBSCRIBED') setLive(true, 'Live');
+        else if(status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') setLive(false, 'Auto-refresh');
+      });
+  }catch(e){
+    console.error('Realtime failed', e);
+    setLive(false, 'Auto-refresh');
+  }
+}
+
+// ---------- Name ----------
+function showName(){
+  const has = !!voterName;
+  $('nameEntry').hidden = has;
+  $('nameShow').hidden = !has;
+  $('whoami').textContent = voterName;
+}
+
+async function setName(){
+  const name = normalizeName($('nameInput').value);
+  if(!name){ $('nameErr').textContent = 'Please enter your first name.'; return; }
+  $('nameErr').textContent = '';
+  voterName = name;
+  try{ localStorage.setItem(NAME_KEY, name); }catch(e){}
+  await loadAll();
+  savedMine = new Set(rows[voterName] || []);
+  mine = new Set(savedMine);
+  showName();
+  render();
+}
+
+function changeName(){
+  if(!setsEqual(mine, savedMine) && !confirm('You have unsaved picks. Switch name anyway?')) return;
+  voterName = ''; mine = new Set(); savedMine = new Set();
+  try{ localStorage.removeItem(NAME_KEY); }catch(e){}
+  $('nameInput').value = '';
+  showName(); render();
+  $('nameInput').focus();
+}
+
+// ---------- Boot ----------
+async function boot(){
+  buildPage();
+  $('nameGo').addEventListener('click', setName);
+  $('nameInput').addEventListener('keydown', e => { if(e.key === 'Enter') setName(); });
+  $('nameChange').addEventListener('click', changeName);
+  $('saveBtn').addEventListener('click', save);
+  window.addEventListener('beforeunload', e => {
+    if(voterName && !setsEqual(mine, savedMine)){ e.preventDefault(); e.returnValue = ''; }
+  });
+
+  if(!window.supabase){
+    setLive(false, 'Offline');
+    alert('Could not load the database library. Check your connection and refresh.');
+    render();
+    return;
+  }
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let stored = '';
+  try{ stored = localStorage.getItem(NAME_KEY) || ''; }catch(e){}
+  if(await loadAll()) setLive(false, 'Connected');
+  if(stored){ $('nameInput').value = stored; await setName(); }
+  else render();
+
+  startRealtime();
+  // Fallback poll in case realtime isn't available
+  setInterval(async () => { if(document.visibilityState === 'visible' && await loadAll()) render(); }, 20000);
+}
+boot();
+</script>
+</body>
+</html>
