@@ -3,133 +3,295 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>New Years Food Poll</title>
+<title>NYE 2026 Food Vote</title>
 <style>
   :root{
-    --bg:#f7f7f5; --card:#fff; --ink:#1d1f1e; --muted:#6b706d; --line:#e4e5e1;
-    --accent:#1f7a5a; --accent-soft:#e6f3ee; --win:#f4b740; --win-soft:#fff6e0;
-    --danger:#c0392b; --radius:14px;
+    color-scheme: light dark;
+    --sand:#fbf3e3; --sand-2:#f4e4c4; --card:#fffdf8; --ink:#1f2a33; --muted:#5d564c; --line:#eadcbf;
+    --turq:#3d92dc; --sea:#1b56a3; --deep:#0f356a; --coral:#ff6f59; --orange:#ff9a3c;
+    --poh:#C8102E; --poh-ink:#C8102E; --poh-soft:#fde5e8; --leaf:#3f9a45; --gold:#ffc94d;
+    --win-bg:#fff2c6; --win-ink:#6e4300; --win-line:#f2b733;
+    --bar-bg:#efe5d2; --note-bg:#f7e7c6; --note-line:#d4b47c; --note-ink:#4a3a22;
+    --pc-bg:linear-gradient(170deg,#fff4e6 0%,#ffe3c4 100%); --pc-line:#f5b27e; --pc-glow:rgba(255,120,40,.35); --pc-ink:#9a3a0a;
+    --wt-bg:linear-gradient(170deg,#eef6fd 0%,#d3e7f8 100%); --wt-line:#94c3ec; --wt-glow:rgba(61,146,220,.32); --wt-ink:#17498c;
+    --hero:linear-gradient(180deg,#3b2a6d 0%,#a8325d 34%,#ee6a3e 62%,#f9a94b 78%,#ffd27a 92%);
+    --sun-a:#fff2b0; --sun-b:#ffb340; --sun-glow:rgba(255,190,80,.7);
+    --w1:#9ccbf1; --w2:#3d92dc; --w3:#1b56a3;
+    --radius:20px;
+    --font:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Nunito","Quicksand","Varela Round","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    --hand:"Bradley Hand","Segoe Print","Comic Sans MS",cursive;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --sand:#071827; --sand-2:#0d2438; --card:#11283c; --ink:#eaf3f8; --muted:#a8bccb; --line:#24425c;
+      --sea:#8cc2f2; --turq:#5aa7ea; --poh-ink:#ff6b7c; --poh-soft:#3a1720;
+      --win-bg:#3b2f10; --win-ink:#ffdc8a; --win-line:#c79a2c;
+      --bar-bg:#1c3850; --note-bg:#2a2418; --note-line:#8a7146; --note-ink:#f3e3c3;
+      --pc-bg:linear-gradient(170deg,#2b1a12 0%,#3a1f10 100%); --pc-line:#8a4a22; --pc-glow:rgba(255,110,40,.28); --pc-ink:#ffb27a;
+      --wt-bg:linear-gradient(170deg,#0c2440 0%,#0e2f55 100%); --wt-line:#24548a; --wt-glow:rgba(70,150,230,.25); --wt-ink:#9fcdf5;
+      --hero:linear-gradient(180deg,#070b24 0%,#151b4a 40%,#25306a 66%,#334a85 82%,#3f6694 94%);
+      --sun-a:#fffbe8; --sun-b:#d9dcf0; --sun-glow:rgba(220,225,255,.45);
+      --w1:#1f4f80; --w2:#173f6b; --w3:#0f2e52;
+    }
+    body::before{
+      content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.7;
+      background-image:
+        radial-gradient(1.2px 1.2px at 12% 18%,#fff 50%,transparent 51%),
+        radial-gradient(1px 1px at 78% 12%,#fff 50%,transparent 51%),
+        radial-gradient(1.4px 1.4px at 42% 66%,#cfe8ff 50%,transparent 51%),
+        radial-gradient(1px 1px at 88% 48%,#fff 50%,transparent 51%),
+        radial-gradient(1.2px 1.2px at 24% 84%,#fff 50%,transparent 51%),
+        radial-gradient(1px 1px at 62% 34%,#fff 50%,transparent 51%),
+        radial-gradient(1px 1px at 6% 52%,#cfe8ff 50%,transparent 51%),
+        radial-gradient(1.3px 1.3px at 94% 82%,#fff 50%,transparent 51%);
+      background-size:340px 340px;
+    }
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    background:var(--bg); color:var(--ink);
-    font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--sand); color:var(--ink);
+    font:16px/1.45 var(--font);
     -webkit-font-smoothing:antialiased;
-    padding-bottom:calc(90px + env(safe-area-inset-bottom));
+    padding-bottom:calc(96px + env(safe-area-inset-bottom));
   }
+  h1,h2,h3{font-weight:800;letter-spacing:-.01em}
   main{max-width:720px;margin:0 auto;padding:16px}
-  header{padding:22px 16px 6px;max-width:720px;margin:0 auto}
-  header h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
-  header p{margin:0;color:var(--muted)}
 
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
-  .namecard{margin-top:14px}
-  .namecard label{display:block;font-weight:600;margin-bottom:6px}
+  /* ---------- Hero ---------- */
+  .hero{position:relative;overflow:hidden;background:var(--hero);color:#fff;min-height:300px;padding:26px 18px 110px}
+  .hero-inner{position:relative;z-index:3;max-width:720px;margin:0 auto}
+  .hero h1{font-size:clamp(30px,8.5vw,44px);line-height:1.05;margin:0;max-width:68%;text-shadow:0 2px 12px rgba(40,10,40,.45)}
+  .hero .subtitle{margin-top:8px;font-weight:700;font-size:16px;opacity:.95;text-shadow:0 1px 8px rgba(40,10,40,.5)}
+  .countdown{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-weight:800;font-size:14px;
+    background:rgba(20,10,40,.38);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;backdrop-filter:blur(4px)}
+  .countdown[hidden]{display:none}
+  .sun{position:absolute;z-index:1;right:14%;bottom:44px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle at 50% 45%,var(--sun-a) 0%,var(--sun-a) 30%,var(--sun-b) 70%);
+    box-shadow:0 0 50px 18px var(--sun-glow),0 0 120px 50px var(--sun-glow);animation:sunpulse 6s ease-in-out infinite}
+  @keyframes sunpulse{50%{transform:translateY(-4px) scale(1.02)}}
+  .branch{position:absolute;z-index:2;top:-6px;right:-10px;width:min(46vw,250px);height:auto;pointer-events:none;
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+  .branch use{transform-box:fill-box;transform-origin:center;animation:bloom 5s ease-in-out infinite}
+  .branch use:nth-of-type(2n){animation-delay:-2.5s}
+  @keyframes bloom{50%{transform:scale(1.07) rotate(6deg)}}
+  .waves{position:absolute;left:0;right:0;bottom:-1px;height:100px;z-index:2;overflow:hidden}
+  .waves svg{position:absolute;bottom:0;left:0;width:200%;height:100%}
+  .waves .w1{height:100%;fill:var(--w1);opacity:.75;animation:drift 18s linear infinite}
+  .waves .w2{height:78%;fill:var(--w2);opacity:.9;animation:drift 12s linear infinite reverse}
+  .waves .w3{height:56%;fill:var(--w3);animation:drift 9s linear infinite}
+  .waves .w4{height:34%;fill:var(--sand);animation:drift 14s linear infinite reverse}
+  @keyframes drift{to{transform:translateX(-50%)}}
+  .petal{position:absolute;z-index:2;top:-20px;width:9px;height:9px;border-radius:70% 0 70% 0;background:#e0213f;opacity:.85;
+    animation:fall linear infinite}
+  .petal.sp{background:none;width:auto;height:auto;color:#fff3c4;font-size:12px;border-radius:0;animation:twinkle 2.6s ease-in-out infinite;top:auto}
+  @keyframes fall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(-60px,320px) rotate(540deg);opacity:0}}
+  @keyframes twinkle{50%{opacity:.15;transform:scale(.6)}}
+
+  /* Photo hero: on when hero.jpg loads, else the illustrated sunset above shows */
+  .hero.has-photo{background:#3d92dc;padding:0;min-height:0;aspect-ratio:4/5;max-height:92vh;display:flex;flex-direction:column;justify-content:flex-end}
+  @media (min-width:520px){.hero.has-photo{aspect-ratio:1/1}}
+  @media (min-width:820px){.hero.has-photo{aspect-ratio:auto;height:min(78vh,620px)}}
+  .hero-photo{display:none}
+  .has-photo .hero-photo{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 46%;z-index:0}
+  .has-photo .sun{display:none}
+  .has-photo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;z-index:1;pointer-events:none;
+    background:linear-gradient(to top,rgba(6,20,44,.86) 0%,rgba(6,20,44,.55) 45%,rgba(6,20,44,0) 100%)}
+  .has-photo .hero-inner{width:100%;padding:0 18px 92px}
+  .has-photo h1{max-width:none;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+  .has-photo .branch{top:-8px;right:-12px;width:min(44vw,240px)}
+  .has-photo .waves{height:80px}
+
+  .intro{margin:2px 2px 0;color:var(--muted);font-size:15px}
+
+  /* ---------- Cards / inputs ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 6px 18px -12px rgba(11,61,92,.35)}
+  .namecard{margin-top:16px}
+  .namecard label{display:block;font-weight:800;margin-bottom:8px}
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   input[type=text]{
-    flex:1 1 180px;min-width:0;font:inherit;padding:11px 12px;border:1px solid var(--line);
-    border-radius:10px;background:#fff;
+    flex:1 1 180px;min-width:0;font:inherit;padding:12px 14px;border:2px solid var(--line);
+    border-radius:14px;background:var(--card);color:var(--ink);
   }
-  input[type=text]:focus{outline:2px solid var(--accent);border-color:transparent}
+  input[type=text]:focus,textarea:focus{outline:3px solid var(--turq);outline-offset:1px;border-color:transparent}
   button{
-    font:inherit;font-weight:600;border:none;border-radius:10px;padding:11px 16px;cursor:pointer;
-    background:var(--accent);color:#fff;
+    font:inherit;font-weight:800;border:none;border-radius:999px;padding:12px 20px;cursor:pointer;
+    background:var(--poh);color:#fff;box-shadow:0 4px 0 #8c0a20;transition:transform .1s,box-shadow .1s;
   }
-  button.ghost{background:transparent;color:var(--accent);padding:6px 8px}
-  button:disabled{opacity:.55;cursor:default}
-  .whoami{font-weight:600}
-  .hint{color:var(--muted);font-size:13px;margin-top:6px}
-  .err{color:var(--danger);font-size:13px;margin-top:6px;min-height:1em}
+  button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #8c0a20}
+  button:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+  button.ghost{background:transparent;color:var(--poh-ink);box-shadow:none;padding:6px 8px}
+  button:disabled{opacity:.5;cursor:default;box-shadow:none}
+  .whoami{font-weight:800;color:var(--poh-ink)}
+  .hint{color:var(--muted);font-size:13.5px;margin-top:6px}
+  .err{color:var(--poh-ink);font-weight:700;font-size:13.5px;margin-top:6px;min-height:1em}
 
-  .status{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
-  .chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+  .status{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13.5px;color:var(--muted)}
+  .chip{background:var(--sand);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
   .chip b{color:var(--ink)}
-  .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bbb;margin-right:5px;vertical-align:1px}
-  .live-dot.on{background:#2ecc71}
-  .voters{margin-top:10px;font-size:13px;color:var(--muted)}
-  .voters span{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 9px;margin:3px 4px 0 0;font-weight:600}
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#aaa;margin-right:6px;vertical-align:0}
+  .live-dot.on{background:#2fc27a;box-shadow:0 0 0 3px rgba(47,194,122,.25)}
+  .voters{margin-top:12px;font-size:13.5px;color:var(--muted)}
+  .pebble{display:inline-block;margin:4px 5px 0 0;padding:3px 11px;font-weight:700;font-size:13px;color:#2b2620;
+    background:#efe1c6;border:1px solid rgba(0,0,0,.08);border-radius:58% 42% 55% 45% / 52% 48% 52% 48%;
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+  .pebble:nth-child(5n+2){background:#d6e7f7;border-radius:45% 55% 48% 52% / 55% 45% 55% 45%}
+  .pebble:nth-child(5n+3){background:#f7d9cf;border-radius:52% 48% 60% 40% / 45% 55% 45% 55%}
+  .pebble:nth-child(5n+4){background:#e4e0d8;border-radius:60% 40% 45% 55% / 50% 55% 45% 50%}
+  .pebble:nth-child(5n+5){background:#fbe7b5}
 
-  nav.jump{position:sticky;top:0;z-index:5;background:rgba(247,247,245,.95);backdrop-filter:blur(6px);
-    display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line)}
-  nav.jump a{flex:0 0 auto;text-decoration:none;color:var(--ink);font-size:13px;font-weight:600;
-    background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+  nav.jump{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--sand) 92%,transparent);backdrop-filter:blur(8px);
+    display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);justify-content:center}
+  nav.jump a{flex:0 0 auto;text-decoration:none;color:var(--ink);font-size:14px;font-weight:800;
+    background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px}
+  nav.jump a.pc{border-color:var(--pc-line)}
+  nav.jump a.wt{border-color:var(--wt-line)}
 
-  .trip{margin-top:26px;scroll-margin-top:60px}
-  .trip h2{font-size:21px;margin:0}
-  .trip .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+  /* ---------- Wave dividers ---------- */
+  .divider{display:block;width:100%;height:34px;margin:22px 0 -4px}
+  .divider path.a{fill:none;stroke-width:4;stroke-linecap:round}
+  .divider path.b{fill:none;stroke-width:3;stroke-linecap:round;opacity:.5}
+  .divider.pc path{stroke:var(--orange)}
+  .divider.wt path{stroke:var(--turq)}
+
+  /* ---------- Trips ---------- */
+  .trip{margin-top:12px;scroll-margin-top:64px;border-radius:26px;padding:18px 14px 14px;border:2px solid}
+  .trip.pc{background:var(--pc-bg);border-color:var(--pc-line);box-shadow:0 0 0 5px color-mix(in srgb,var(--pc-glow) 40%,transparent),0 18px 40px -16px var(--pc-glow)}
+  .trip.wt{background:var(--wt-bg);border-color:var(--wt-line);box-shadow:0 0 0 5px color-mix(in srgb,var(--wt-glow) 40%,transparent),0 18px 40px -16px var(--wt-glow)}
+  .trip-head{display:flex;align-items:center;gap:10px}
+  .trip-icon{font-size:34px;line-height:1}
+  .trip.pc .trip-icon{filter:drop-shadow(0 0 10px rgba(255,120,30,.7));animation:flicker 2.2s ease-in-out infinite}
+  @keyframes flicker{50%{transform:scale(1.08) rotate(-3deg)}}
+  .trip h2{font-size:25px;margin:0}
+  .trip.pc h2{color:var(--pc-ink)} .trip.wt h2{color:var(--wt-ink)}
+  .trip .sub{color:var(--muted);font-size:14px;font-weight:700;margin-top:1px}
 
   .sect{margin-top:18px}
-  .sect-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
-  .sect-head h3{font-size:16px;margin:0}
-  .limit{font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:3px 10px;white-space:nowrap}
-  .limit.full{background:var(--accent);color:#fff}
+  .sect-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+  .sect-head h3{font-size:18px;margin:0}
+  .limit{font-size:13px;font-weight:800;color:var(--poh-ink);background:var(--poh-soft);border-radius:999px;padding:4px 11px;white-space:nowrap}
+  .limit.full{background:var(--poh);color:#fff}
 
   .meal{
-    display:block;position:relative;background:var(--card);border:1px solid var(--line);
-    border-radius:var(--radius);padding:12px 12px 10px 48px;margin-bottom:8px;cursor:pointer;
-    transition:border-color .12s,background .12s;
+    display:block;position:relative;background:var(--card);border:2.5px solid var(--line);
+    border-radius:22px;padding:12px 14px 12px;margin-bottom:10px;cursor:pointer;
+    transition:border-color .15s,transform .12s,box-shadow .15s;box-shadow:0 4px 0 rgba(11,61,92,.08);
   }
-  .meal input{position:absolute;left:14px;top:14px;width:20px;height:20px;accent-color:var(--accent);margin:0}
-  .meal.checked{border-color:var(--accent);background:#fbfefd}
-  .meal.disabled{cursor:not-allowed}
-  .meal.disabled .meal-name{color:var(--muted)}
-  .meal.winning{box-shadow:inset 4px 0 0 var(--win)}
-  .meal-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-  .meal-name{font-weight:600}
-  .badge{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;background:var(--win-soft);color:#8a5a00;border:1px solid var(--win)}
-  .badge.tied{background:#f1f1ef;color:var(--muted);border-color:var(--line)}
-  .bar{height:6px;background:#eeefec;border-radius:999px;margin-top:8px;overflow:hidden}
-  .bar i{display:block;height:100%;background:var(--accent);border-radius:999px;width:0;transition:width .3s}
-  .meal.winning .bar i{background:var(--win)}
-  .tally{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);margin-top:4px}
+  .meal:active{transform:scale(.985)}
+  .meal input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+  .meal:has(input:focus-visible){outline:3px solid var(--turq);outline-offset:2px}
+  .meal.checked{border-color:var(--poh);box-shadow:0 0 0 3px color-mix(in srgb,var(--poh) 18%,transparent),0 4px 0 rgba(200,16,46,.18)}
+  .meal.disabled{cursor:not-allowed;opacity:.6}
+  .meal-main{display:grid;grid-template-columns:48px 1fr 34px;gap:10px;align-items:center}
+  .emo{font-size:34px;line-height:1;text-align:center;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+  .meal-name{font-weight:800;font-size:16px;line-height:1.3}
+  .tick{width:34px;height:34px;border-radius:50%;border:2.5px dashed var(--line);display:grid;place-items:center;transition:border-color .15s}
+  .tick svg{width:40px;height:40px;opacity:0;transform:scale(.3) rotate(-60deg);transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+  .meal.checked .tick{border-color:transparent}
+  .meal.checked .tick svg{opacity:1;transform:none}
+  .badge{display:inline-block;margin-top:5px;font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap;
+    background:var(--win-bg);color:var(--win-ink);border:1.5px solid var(--win-line)}
+  .badge[hidden]{display:none}
+  .badge.tied{background:var(--sand);color:var(--muted);border-color:var(--line)}
+  .meal.winning{border-color:var(--win-line)}
+  .meal.winning.checked{border-color:var(--poh)}
+
+  .bar{position:relative;height:14px;background:var(--bar-bg);border-radius:999px;margin-top:12px;overflow:hidden}
+  .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;overflow:hidden;
+    background:linear-gradient(180deg,var(--turq),var(--sea));transition:width .8s cubic-bezier(.3,1.3,.5,1)}
+  .bar i::after{content:"";position:absolute;left:0;top:-3px;width:200%;height:8px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8'%3E%3Cpath d='M0 4 Q10 0 20 4 T40 4 V8 H0Z' fill='white' fill-opacity='.45'/%3E%3C/svg%3E") repeat-x 0 0/20px 8px;
+    animation:tide 2.4s linear infinite}
+  @keyframes tide{to{transform:translateX(-20px)}}
+  .meal.winning .bar i{background:linear-gradient(180deg,var(--gold),var(--orange) 60%,var(--coral))}
+  .tally{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:13px;color:var(--muted);margin-top:6px}
+  .tally .n{font-weight:800;white-space:nowrap;padding-top:4px}
   .tally .who{text-align:right}
+  .tally .pebble{font-size:12px;padding:2px 9px;margin:2px 0 0 4px}
 
-  .notes{margin-top:14px}
-  .notes label{display:block;font-weight:600;margin-bottom:6px}
+  /* ---------- Sandy notes ---------- */
+  .notes{margin-top:16px}
+  .notes label{display:block;font-weight:800;margin-bottom:8px}
+  .notes .pad{margin-right:6px}
   textarea{
-    display:block;width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);
-    border-radius:10px;background:#fff;resize:vertical;min-height:110px;
+    display:block;width:100%;padding:12px 14px;resize:vertical;min-height:120px;
+    font:19px/1.45 var(--hand);color:var(--note-ink);
+    background:
+      radial-gradient(circle at 20% 30%,rgba(160,120,60,.10) 1px,transparent 1.5px) 0 0/14px 14px,
+      radial-gradient(circle at 70% 70%,rgba(160,120,60,.08) 1px,transparent 1.5px) 0 0/19px 19px,
+      var(--note-bg);
+    border:2.5px dashed var(--note-line);border-radius:22px;
   }
-  textarea.small{min-height:70px}
-  textarea:focus{outline:2px solid var(--accent);border-color:transparent}
-  .note-status{font-size:12.5px;color:var(--muted);margin-top:5px;min-height:1em}
-  .note-status.dirty{color:#8a5a00}
-  .note-sub{color:var(--muted);font-size:13.5px;margin-top:8px}
-  .bfast h2{font-size:21px;margin:0}
-  .bfast .items{margin-top:6px;font-weight:600}
-  .bfast label{font-size:13.5px;font-weight:600;color:var(--muted);margin:12px 0 6px}
-  .extra-line{color:var(--muted);font-size:14px;padding:4px 4px 0}
+  textarea.small{min-height:80px}
+  .note-status{font-size:13px;color:var(--muted);margin-top:6px;min-height:1em;font-weight:700}
+  .note-status.dirty{color:var(--win-ink)}
+  .note-sub{color:var(--muted);font-size:14px;margin-top:8px}
+  .bfast h2{font-size:23px;margin:0}
+  .bfast .items{margin-top:6px;font-weight:800;font-size:16.5px}
+  .bfast label{font-size:14px;color:var(--muted);margin:14px 0 8px}
+  .extra-line{color:var(--muted);font-size:14.5px;font-style:italic;padding:2px 6px 0}
 
+  /* ---------- Save bar + confetti ---------- */
   .savebar{
-    position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1px solid var(--line);
+    position:fixed;left:0;right:0;bottom:0;z-index:10;
+    background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(8px);border-top:2px solid var(--line);
     padding:10px 16px calc(10px + env(safe-area-inset-bottom));
   }
   .savebar .inner{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between}
-  .savebar .msg{font-size:13.5px;color:var(--muted)}
-  .savebar .msg.dirty{color:#8a5a00;font-weight:600}
-  .savebar button{flex:0 0 auto;padding:12px 20px}
+  .savebar .msg{font-size:14px;color:var(--muted);font-weight:700}
+  .savebar .msg.dirty{color:var(--poh-ink)}
+  .savebar button{flex:0 0 auto;padding:13px 22px;font-size:16px}
+  .confetti{position:fixed;z-index:50;width:9px;height:14px;border-radius:2px;pointer-events:none;
+    animation:pop 1.3s cubic-bezier(.2,.7,.4,1) forwards}
+  @keyframes pop{
+    0%{transform:translate(0,0) rotate(0);opacity:1}
+    100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .petal{display:none}
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>New Years Food Poll</h1>
-  <p>Tick the meals you want, then hit <b>Save my picks</b>. Results update live.</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="poh" viewBox="-20 -20 40 40"><g stroke="#C8102E" stroke-width="1.6" stroke-linecap="round"><line x1="3.0" y1="0.0" x2="15.0" y2="0.0"/><line x1="2.7" y1="1.2" x2="11.4" y2="5.2"/><line x1="2.3" y1="1.9" x2="11.5" y2="9.6"/><line x1="1.3" y1="2.7" x2="5.4" y2="11.3"/><line x1="0.5" y1="3.0" x2="2.6" y2="14.8"/><line x1="-0.8" y1="2.9" x2="-3.1" y2="12.1"/><line x1="-1.5" y1="2.6" x2="-7.5" y2="13.0"/><line x1="-2.4" y1="1.7" x2="-10.2" y2="7.2"/><line x1="-2.8" y1="1.0" x2="-14.1" y2="5.1"/><line x1="-3.0" y1="-0.2" x2="-12.5" y2="-1.0"/><line x1="-2.8" y1="-1.0" x2="-14.1" y2="-5.1"/><line x1="-2.1" y1="-2.1" x2="-8.9" y2="-8.8"/><line x1="-1.5" y1="-2.6" x2="-7.5" y2="-13.0"/><line x1="-0.3" y1="-3.0" x2="-1.2" y2="-12.4"/><line x1="0.5" y1="-3.0" x2="2.6" y2="-14.8"/><line x1="1.7" y1="-2.5" x2="7.1" y2="-10.3"/><line x1="2.3" y1="-1.9" x2="11.5" y2="-9.6"/><line x1="2.9" y1="-0.8" x2="12.1" y2="-3.3"/></g><g fill="#ffcf4d"><circle cx="15.0" cy="0.0" r="1.7"/><circle cx="11.4" cy="5.2" r="1.7"/><circle cx="11.5" cy="9.6" r="1.7"/><circle cx="5.4" cy="11.3" r="1.7"/><circle cx="2.6" cy="14.8" r="1.7"/><circle cx="-3.1" cy="12.1" r="1.7"/><circle cx="-7.5" cy="13.0" r="1.7"/><circle cx="-10.2" cy="7.2" r="1.7"/><circle cx="-14.1" cy="5.1" r="1.7"/><circle cx="-12.5" cy="-1.0" r="1.7"/><circle cx="-14.1" cy="-5.1" r="1.7"/><circle cx="-8.9" cy="-8.8" r="1.7"/><circle cx="-7.5" cy="-13.0" r="1.7"/><circle cx="-1.2" cy="-12.4" r="1.7"/><circle cx="2.6" cy="-14.8" r="1.7"/><circle cx="7.1" cy="-10.3" r="1.7"/><circle cx="11.5" cy="-9.6" r="1.7"/><circle cx="12.1" cy="-3.3" r="1.7"/></g><circle r="4" fill="#9e0c24"/></symbol>
+</defs></svg>
+<header class="hero has-photo" id="hero">
+  <img class="hero-photo" src="hero.jpg" alt="The crew on the deck" width="2048" height="1366" loading="eager" fetchpriority="high" decoding="async" onerror="this.remove();document.getElementById('hero').classList.remove('has-photo')">
+  <div class="sun" aria-hidden="true"></div>
+  <svg class="branch" viewBox="0 0 230 150" aria-hidden="true">
+      <path d="M-10,10 C40,22 90,40 130,58 C165,72 200,84 240,118" stroke="#6b4426" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M70,34 C80,60 84,82 82,108" stroke="#6b4426" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M150,66 C150,80 148,90 146,96" stroke="#6b4426" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="30" cy="28" rx="15" ry="6" transform="rotate(-20 30 28)" fill="#2c7a37"/><ellipse cx="52" cy="36" rx="15" ry="6" transform="rotate(25 52 36)" fill="#3f9a45"/><ellipse cx="96" cy="52" rx="15" ry="6" transform="rotate(-15 96 52)" fill="#2c7a37"/><ellipse cx="120" cy="62" rx="15" ry="6" transform="rotate(30 120 62)" fill="#3f9a45"/><ellipse cx="160" cy="70" rx="15" ry="6" transform="rotate(-35 160 70)" fill="#2c7a37"/><ellipse cx="186" cy="86" rx="15" ry="6" transform="rotate(20 186 86)" fill="#3f9a45"/><ellipse cx="76" cy="70" rx="15" ry="6" transform="rotate(70 76 70)" fill="#2c7a37"/><ellipse cx="86" cy="98" rx="15" ry="6" transform="rotate(110 86 98)" fill="#3f9a45"/><ellipse cx="140" cy="82" rx="15" ry="6" transform="rotate(60 140 82)" fill="#2c7a37"/>
+      <use href="#poh" x="18.0" y="-8.0" width="44" height="44"/><use href="#poh" x="83.0" y="15.0" width="50" height="50"/><use href="#poh" x="153.0" y="41.0" width="46" height="46"/><use href="#poh" x="62.0" y="92.0" width="40" height="40"/><use href="#poh" x="187.0" y="81.0" width="38" height="38"/><use href="#poh" x="131.0" y="81.0" width="30" height="30"/>
+    </svg>
+  <div aria-hidden="true"><span class="petal" style="left:46%;animation-duration:11.7s;animation-delay:-3.9s"></span><span class="petal" style="left:11%;animation-duration:7.4s;animation-delay:-5.4s"></span><span class="petal" style="left:51%;animation-duration:9.9s;animation-delay:-9.1s"></span><span class="petal" style="left:32%;animation-duration:7.2s;animation-delay:-4.3s"></span><span class="petal" style="left:13%;animation-duration:8.2s;animation-delay:-5.5s"></span><span class="petal" style="left:12%;animation-duration:11.1s;animation-delay:-1.2s"></span><span class="petal" style="left:33%;animation-duration:10.2s;animation-delay:-5.8s"></span><span class="petal sp" style="left:8%;top:62%;animation-delay:-0.4s">✦</span><span class="petal sp" style="left:46%;top:20%;animation-delay:-1.2s">✦</span><span class="petal sp" style="left:58%;top:48%;animation-delay:-2s">✦</span><span class="petal sp" style="left:30%;top:40%;animation-delay:-0.9s">✦</span></div>
+  <div class="hero-inner">
+    <h1>NYE 2026 Food Vote 🌊</h1>
+    <div class="subtitle">Port Charles → Whitianga</div>
+    <div class="countdown" id="countdown" hidden></div>
+  </div>
+  <div class="waves" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,50 C240,10 480,10 720,50 C960,90 1200,90 1440,50 C1680,10 1920,10 2160,50 C2400,90 2640,90 2880,50 L2880,100 L0,100 Z"/></svg><svg class="w2" viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,50 C240,10 480,10 720,50 C960,90 1200,90 1440,50 C1680,10 1920,10 2160,50 C2400,90 2640,90 2880,50 L2880,100 L0,100 Z"/></svg><svg class="w3" viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,50 C240,10 480,10 720,50 C960,90 1200,90 1440,50 C1680,10 1920,10 2160,50 C2400,90 2640,90 2880,50 L2880,100 L0,100 Z"/></svg><svg class="w4" viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,50 C240,10 480,10 720,50 C960,90 1200,90 1440,50 C1680,10 1920,10 2160,50 C2400,90 2640,90 2880,50 L2880,100 L0,100 Z"/></svg></div>
 </header>
 
 <main>
+  <p class="intro">Tick the meals you want, then hit <b>Save my picks</b>. Results update live.</p>
+
   <div class="card notes">
-    <label for="note-general">Once you have selected, add any other items/alternative meals you would like here</label>
+    <label for="note-general"><span class="pad" aria-hidden="true">📝</span>Once you have selected, add any other items/alternative meals you would like here</label>
     <textarea id="note-general" data-section="general"></textarea>
     <div class="note-status" id="ns-general"></div>
     <div class="note-sub">We'll get tomato sauce, butter, marmite etc. If you want any other sauces or spreads, list them in the notes box.</div>
   </div>
 
   <div class="card notes bfast">
-    <h2>Breakfast</h2>
+    <h2><span aria-hidden="true">🍳 </span>Breakfast</h2>
     <div class="items">Hashbrowns, eggs, bacon, baked beans, toast etc</div>
-    <label for="note-breakfast">Breakfast alternatives, other items or meal ideas</label>
+    <label for="note-breakfast"><span class="pad" aria-hidden="true">📝</span>Breakfast alternatives, other items or meal ideas</label>
     <textarea id="note-breakfast" class="small" data-section="breakfast"></textarea>
     <div class="note-status" id="ns-breakfast"></div>
   </div>
@@ -179,37 +341,37 @@ const NOTES_TABLE = 'food_notes';
 
 const TRIPS = [
   {
-    id: 'pc', title: 'Port Charles', sub: 'BBQ · 6 people',
+    id: 'pc', icon: '🔥', title: 'Port Charles', sub: 'BBQ · 6 people',
     sections: [
       { id: 'pc-din', title: 'Dinners', pick: 2, meals: [
-        { id: 'pc-d1', name: 'BBQ burgers (meat and vegan patties) w chips and coleslaw' },
-        { id: 'pc-d2', name: 'Skewers (chicken and vegan sausage) w corn and chips' },
-        { id: 'pc-d3', name: 'Sausages (meat and vegan), bread, salad' },
-        { id: 'pc-d4', name: 'Go out for dinner at a local restaurant' },
+        { id: 'pc-d1', emoji: '🍔', name: 'BBQ burgers (meat and vegan patties) w chips and coleslaw' },
+        { id: 'pc-d2', emoji: '🍢', name: 'Skewers (chicken and vegan sausage) w corn and chips' },
+        { id: 'pc-d3', emoji: '🌭', name: 'Sausages (meat and vegan), bread, salad' },
+        { id: 'pc-d4', emoji: '🍽️', name: 'Go out for dinner at a local restaurant' },
       ]},
       { id: 'pc-lun', title: 'Lunches', pick: 2, meals: [
-        { id: 'pc-l1', name: 'Leftovers from BBQ' },
-        { id: 'pc-l2', name: 'Pesto pasta salad (chicken or chickpeas)' },
-        { id: 'pc-l3', name: 'Bread bun NZ classic' },
+        { id: 'pc-l1', emoji: '🍖', name: 'Leftovers from BBQ' },
+        { id: 'pc-l2', emoji: '🥗', name: 'Pesto pasta salad (chicken or chickpeas)' },
+        { id: 'pc-l3', emoji: '🥪', name: 'Bread bun NZ classic' },
       ]},
     ]
   },
   {
-    id: 'wt', title: 'Whitianga', sub: 'Stove + oven only · 8–9 people',
+    id: 'wt', icon: '🌊', title: 'Whitianga', sub: 'Stove + oven only · 8–9 people',
     sections: [
       { id: 'wt-din', title: 'Dinners', pick: 3, meals: [
-        { id: 'wt-d1', name: 'Spaghetti bolognese (mince or tofu mince)' },
-        { id: 'wt-d2', name: 'Butter chicken (chicken or chickpea/tofu) w rice (maybe naans)' },
-        { id: 'wt-d3', name: 'Stir-fry (beef, chicken or tofu) w rice' },
-        { id: 'wt-d4', name: 'Nachos (mince or bean) w chips' },
-        { id: 'wt-d5', name: 'Pizzas (meat and vegan options)' },
-        { id: 'wt-d6', name: 'Burgers (meat and vegan patties) w chips' },
+        { id: 'wt-d1', emoji: '🍝', name: 'Spaghetti bolognese (mince or tofu mince)' },
+        { id: 'wt-d2', emoji: '🍛', name: 'Butter chicken (chicken or chickpea/tofu) w rice (maybe naans)' },
+        { id: 'wt-d3', emoji: '🥡', name: 'Stir-fry (beef, chicken or tofu) w rice' },
+        { id: 'wt-d4', emoji: '🌮', name: 'Nachos (mince or bean) w chips' },
+        { id: 'wt-d5', emoji: '🍕', name: 'Pizzas (meat and vegan options)' },
+        { id: 'wt-d6', emoji: '🍔', name: 'Burgers (meat and vegan patties) w chips' },
       ]},
       { id: 'wt-lun', title: 'Lunches', pick: 3, meals: [
-        { id: 'wt-l1', name: 'Pesto pasta salad (chicken or chickpeas)' },
-        { id: 'wt-l2', name: 'Bread bun NZ classic' },
-        { id: 'wt-l3', name: 'Bakery or lunch out at a local cafe' },
-        { id: 'wt-l4', name: 'Wraps w fillings (salami, ham, chicken or falafel and hummus)' },
+        { id: 'wt-l1', emoji: '🥗', name: 'Pesto pasta salad (chicken or chickpeas)' },
+        { id: 'wt-l2', emoji: '🥪', name: 'Bread bun NZ classic' },
+        { id: 'wt-l3', emoji: '🥐', name: 'Bakery or lunch out at a local cafe' },
+        { id: 'wt-l4', emoji: '🌯', name: 'Wraps w fillings (salami, ham, chicken or falafel and hummus)' },
       ], extra: 'cooked lunch put in notes box because i sure aint cooking lunches 20 zeffers deep' },
     ]
   }
@@ -245,13 +407,56 @@ function cleanPicks(arr){
   return out;
 }
 
+function waveDivider(cls){
+  return `<svg class="divider ${cls}" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true">
+    <path class="a" d="M0 14 C40 2 60 2 100 14 S160 26 200 14 S260 2 300 14 S360 26 400 14"/>
+    <path class="b" d="M0 26 C40 14 60 14 100 26 S160 38 200 26 S260 14 300 26 S360 38 400 26"/></svg>`;
+}
+
+function updateCountdown(){
+  const el = $('countdown');
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const nye = new Date(2026, 11, 31);
+  const days = Math.round((nye - today) / 86400000);
+  if(days < 0){ el.hidden = true; return; }
+  el.hidden = false;
+  el.textContent = days === 0 ? "🎆 It's New Year's Eve!" : `🌙 ${days} ${days === 1 ? 'sleep' : 'sleeps'} until New Year's Eve`;
+}
+
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confettiBurst(fromEl){
+  if(reduceMotion) return;
+  const r = fromEl.getBoundingClientRect();
+  const x0 = r.left + r.width / 2, y0 = r.top;
+  const colours = ['#C8102E', '#ff6f59', '#ff9a3c', '#ffc94d', '#ffe08a', '#3d92dc'];
+  for(let i = 0; i < 46; i++){
+    const c = document.createElement('span');
+    c.className = 'confetti';
+    const ang = (-Math.PI / 2) + (Math.random() - .5) * 2.2;
+    const dist = 140 + Math.random() * 220;
+    c.style.left = x0 + 'px'; c.style.top = y0 + 'px';
+    c.style.background = colours[i % colours.length];
+    if(i % 3 === 0){ c.style.width = '8px'; c.style.height = '8px'; c.style.borderRadius = '50%'; }
+    c.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+    c.style.setProperty('--dy', Math.sin(ang) * dist + 160 + 'px');
+    c.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+    c.style.animationDelay = (Math.random() * 0.12) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 1600);
+  }
+}
+
 // ---------- Rendering ----------
 function buildPage(){
-  $('jump').innerHTML = TRIPS.map(t => `<a href="#trip-${t.id}">${esc(t.title)}</a>`).join('');
+  $('jump').innerHTML = TRIPS.map(t => `<a class="${t.id}" href="#trip-${t.id}">${esc(t.title)}</a>`).join('');
   $('trips').innerHTML = TRIPS.map(t => `
-    <section class="trip" id="trip-${t.id}">
-      <h2>${esc(t.title)}</h2>
-      <div class="sub">${esc(t.sub)}</div>
+    ${waveDivider(t.id)}
+    <section class="trip ${t.id}" id="trip-${t.id}">
+      <div class="trip-head">
+        <span class="trip-icon" aria-hidden="true">${t.icon}</span>
+        <div><h2>${esc(t.title)}</h2><div class="sub">${esc(t.sub)}</div></div>
+      </div>
       ${t.sections.map(s => `
         <div class="sect" data-sect="${s.id}">
           <div class="sect-head">
@@ -261,9 +466,13 @@ function buildPage(){
           ${s.meals.map(m => `
             <label class="meal" id="meal-${m.id}">
               <input type="checkbox" value="${m.id}">
-              <div class="meal-top">
-                <div class="meal-name">${esc(m.name)}</div>
-                <span class="badge" hidden></span>
+              <div class="meal-main">
+                <span class="emo" aria-hidden="true">${m.emoji}</span>
+                <div>
+                  <div class="meal-name">${esc(m.name)}</div>
+                  <span class="badge" hidden></span>
+                </div>
+                <span class="tick" aria-hidden="true"><svg viewBox="-20 -20 40 40"><use href="#poh" x="-20" y="-20" width="40" height="40"/><circle r="7" fill="#C8102E"/><path d="M-3.4 0.2 L-0.8 2.8 L3.8 -2.6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               </div>
               <div class="bar"><i></i></div>
               <div class="tally"><span class="n">0 votes</span><span class="who"></span></div>
@@ -326,7 +535,7 @@ function render(){
   const voters = Object.keys(rows).filter(n => rows[n].length).sort((a, b) => a.localeCompare(b));
   $('voterCount').textContent = voters.length;
   $('voterList').innerHTML = voters.length
-    ? 'Voted: ' + voters.map(n => `<span>${esc(n)}</span>`).join('')
+    ? '🐚 Voted: ' + voters.map(n => `<span class="pebble">${esc(n)}</span>`).join('')
     : 'No votes yet.';
 
   ALL_SECTIONS.forEach(sect => {
@@ -351,12 +560,12 @@ function render(){
       const badge = el.querySelector('.badge');
       if(win[m.id]){
         badge.hidden = false;
-        badge.textContent = win[m.id] === 'win' ? 'Winning' : 'Tied';
+        badge.textContent = win[m.id] === 'win' ? 'Winning ☀️' : 'Tied ⭐';
         badge.classList.toggle('tied', win[m.id] === 'tied');
       } else badge.hidden = true;
       el.querySelector('.bar i').style.width = (n / max * 100) + '%';
       el.querySelector('.n').textContent = n + (n === 1 ? ' vote' : ' votes');
-      el.querySelector('.who').textContent = (who[m.id] || []).sort().join(', ');
+      el.querySelector('.who').innerHTML = (who[m.id] || []).sort().map(v => `<span class="pebble">${esc(v)}</span>`).join('');
     });
   });
   renderSaveBar();
@@ -407,6 +616,7 @@ async function save(){
     if(error) throw error;
     savedMine = new Set(picks);
     rows[voterName] = picks;
+    confettiBurst(btn);
     await loadAll();
   }catch(e){
     console.error('Save failed', e);
@@ -560,6 +770,7 @@ function changeName(){
 // ---------- Boot ----------
 async function boot(){
   buildPage();
+  updateCountdown();
   setupNotes();
   $('nameGo').addEventListener('click', setName);
   $('nameInput').addEventListener('keydown', e => { if(e.key === 'Enter') setName(); });
