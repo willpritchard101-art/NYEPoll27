@@ -209,6 +209,29 @@
   .tally .who{text-align:right}
   .tally .pebble{font-size:12px;padding:2px 9px;margin:2px 0 0 4px}
 
+  /* ---------- Live results ---------- */
+  .trip.results{background:var(--card);border-color:var(--line);box-shadow:0 18px 40px -20px rgba(15,53,106,.35)}
+  .divider.res path{stroke:var(--poh)}
+  nav.jump a.res{border-color:var(--poh);color:var(--poh-ink)}
+  .res-group{margin-top:16px}
+  .res-group h3{font-size:16px;margin:0 0 8px}
+  .res-group h3 small{font-weight:700;color:var(--muted);font-size:13px}
+  .res-row{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:14px;margin-bottom:6px;background:var(--sand)}
+  .res-row.win{background:var(--win-bg);outline:1.5px solid var(--win-line)}
+  .res-row .e{font-size:22px;text-align:center}
+  .res-row .nm{font-weight:700;font-size:14px;line-height:1.3}
+  .res-row .ct{font-weight:800;font-size:15px;white-space:nowrap}
+  .res-row .bar{grid-column:2 / 4;margin-top:0;height:10px}
+  .res-row .names{grid-column:2 / 4;font-size:12px}
+  .res-row .names .pebble{font-size:12px;padding:1px 8px;margin:2px 4px 0 0}
+  .people{display:grid;gap:8px}
+  .person{background:var(--sand);border-radius:14px;padding:8px 10px;font-size:14px}
+  .person .trip-picks{margin-top:3px;color:var(--muted)}
+  .person .trip-picks b{color:var(--ink)}
+  .person .trip-picks span{font-size:19px;letter-spacing:2px}
+  .empty{color:var(--muted);font-style:italic}
+  .see-results{display:inline-block;margin-top:12px;font-weight:800;color:var(--poh-ink);text-decoration:none}
+
   /* ---------- Sandy notes ---------- */
   .notes{margin-top:16px}
   .notes label{display:block;font-weight:800;margin-bottom:8px}
@@ -314,11 +337,24 @@
       <span class="chip"><b id="voterCount">0</b> voted</span>
     </div>
     <div class="voters" id="voterList"></div>
+    <a class="see-results" href="#results">📊 See live results ↓</a>
   </div>
 </main>
 
 <nav class="jump" id="jump"></nav>
 <main id="trips"></main>
+<main>
+  <svg class="divider res" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true">
+    <path class="a" d="M0 14 C40 2 60 2 100 14 S160 26 200 14 S260 2 300 14 S360 26 400 14"/>
+    <path class="b" d="M0 26 C40 14 60 14 100 26 S160 38 200 26 S260 14 300 26 S360 38 400 26"/></svg>
+  <section class="trip results" id="results">
+    <div class="trip-head">
+      <span class="trip-icon" aria-hidden="true">📊</span>
+      <div><h2>Live results</h2><div class="sub" id="resSub">No votes yet</div></div>
+    </div>
+    <div id="resBody"></div>
+  </section>
+</main>
 
 <div class="savebar">
   <div class="inner">
@@ -446,7 +482,8 @@ function confettiBurst(fromEl){
 
 // ---------- Rendering ----------
 function buildPage(){
-  $('jump').innerHTML = TRIPS.map(t => `<a class="${t.id}" href="#trip-${t.id}">${esc(t.title)}</a>`).join('');
+  $('jump').innerHTML = TRIPS.map(t => `<a class="${t.id}" href="#trip-${t.id}">${esc(t.title)}</a>`).join('')
+    + `<a class="res" href="#results">📊 Results</a>`;
   $('trips').innerHTML = TRIPS.map(t => `
     ${waveDivider(t.id)}
     <section class="trip ${t.id}" id="trip-${t.id}">
@@ -565,7 +602,46 @@ function render(){
       el.querySelector('.who').innerHTML = (who[m.id] || []).sort().map(v => `<span class="pebble">${esc(v)}</span>`).join('');
     });
   });
+  renderResults(tally, who, voters);
   renderSaveBar();
+}
+
+function renderResults(tally, who, voters){
+  $('resSub').textContent = voters.length
+    ? `${voters.length} ${voters.length === 1 ? 'person has' : 'people have'} voted · updates live`
+    : 'No votes yet · updates live';
+  const groups = TRIPS.map(t => t.sections.map(sect => {
+    const win = winnersFor(sect, tally);
+    const max = Math.max(1, ...sect.meals.map(m => tally[m.id] || 0));
+    const sorted = sect.meals.slice().sort((a, b) => (tally[b.id] || 0) - (tally[a.id] || 0));
+    return `<div class="res-group">
+      <h3>${esc(t.title)} · ${esc(sect.title)} <small>(top ${sect.pick})</small></h3>
+      ${sorted.map(m => {
+        const n = tally[m.id] || 0;
+        const names = (who[m.id] || []).slice().sort();
+        return `<div class="res-row${win[m.id] === 'win' ? ' win' : ''}">
+          <span class="e" aria-hidden="true">${m.emoji}</span>
+          <span class="nm">${esc(m.name)}${win[m.id] === 'win' ? ' ☀️' : win[m.id] === 'tied' ? ' ⭐' : ''}</span>
+          <span class="ct">${n}</span>
+          <div class="bar"><i style="width:${n / max * 100}%"></i></div>
+          ${names.length ? `<div class="names">${names.map(v => `<span class="pebble">${esc(v)}</span>`).join('')}</div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('')).join('');
+
+  const people = voters.map(v => {
+    const picks = new Set(rows[v] || []);
+    const perTrip = TRIPS.map(t => {
+      const ms = t.sections.flatMap(sect => sect.meals.filter(m => picks.has(m.id)));
+      if(!ms.length) return '';
+      return `<div class="trip-picks"><b>${esc(t.title)}:</b> ${ms.map(m => `<span title="${esc(m.name)}" role="img" aria-label="${esc(m.name)}">${m.emoji}</span>`).join('')}</div>`;
+    }).join('');
+    return `<div class="person"><span class="pebble">${esc(v)}</span>${perTrip}</div>`;
+  }).join('');
+
+  $('resBody').innerHTML = groups + `<div class="res-group"><h3>Who picked what</h3>
+    ${voters.length ? `<div class="people">${people}</div>` : '<div class="empty">Nobody has voted yet. Be the first!</div>'}</div>`;
 }
 
 function renderSaveBar(){
