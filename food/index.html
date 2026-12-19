@@ -8,7 +8,7 @@
   :root{
     --bg:#f7f7f5; --card:#fff; --ink:#1d1f1e; --muted:#6b706d; --line:#e4e5e1;
     --accent:#1f7a5a; --accent-soft:#e6f3ee; --win:#f4b740; --win-soft:#fff6e0;
-    --vegan:#3d8b37; --danger:#c0392b; --radius:14px;
+    --danger:#c0392b; --radius:14px;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -77,21 +77,29 @@
   .meal.winning{box-shadow:inset 4px 0 0 var(--win)}
   .meal-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
   .meal-name{font-weight:600}
-  .code{display:inline-block;min-width:20px;font-size:12px;font-weight:700;color:var(--muted);margin-right:4px}
   .badge{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;background:var(--win-soft);color:#8a5a00;border:1px solid var(--win)}
   .badge.tied{background:#f1f1ef;color:var(--muted);border-color:var(--line)}
-  .vegan{font-size:12.5px;color:var(--vegan);margin-top:3px}
-  .vegan b{font-weight:700}
   .bar{height:6px;background:#eeefec;border-radius:999px;margin-top:8px;overflow:hidden}
   .bar i{display:block;height:100%;background:var(--accent);border-radius:999px;width:0;transition:width .3s}
   .meal.winning .bar i{background:var(--win)}
   .tally{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);margin-top:4px}
   .tally .who{text-align:right}
 
-  .locked{background:var(--card);border:1px dashed #cfd2cc;border-radius:var(--radius);padding:12px 14px}
-  .locked .lk{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-  .locked ul{margin:6px 0 0;padding-left:18px}
-  .locked li{margin:3px 0}
+  .notes{margin-top:14px}
+  .notes label{display:block;font-weight:600;margin-bottom:6px}
+  textarea{
+    display:block;width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;resize:vertical;min-height:110px;
+  }
+  textarea.small{min-height:70px}
+  textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+  .note-status{font-size:12.5px;color:var(--muted);margin-top:5px;min-height:1em}
+  .note-status.dirty{color:#8a5a00}
+  .note-sub{color:var(--muted);font-size:13.5px;margin-top:8px}
+  .bfast h2{font-size:21px;margin:0}
+  .bfast .items{margin-top:6px;font-weight:600}
+  .bfast label{font-size:13.5px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+  .extra-line{color:var(--muted);font-size:14px;padding:4px 4px 0}
 
   .savebar{
     position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1px solid var(--line);
@@ -101,7 +109,6 @@
   .savebar .msg{font-size:13.5px;color:var(--muted)}
   .savebar .msg.dirty{color:#8a5a00;font-weight:600}
   .savebar button{flex:0 0 auto;padding:12px 20px}
-  footer{max-width:720px;margin:24px auto 0;padding:0 16px;color:var(--muted);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -112,6 +119,21 @@
 </header>
 
 <main>
+  <div class="card notes">
+    <label for="note-general">Once you have selected, add any other items/alternative meals you would like here</label>
+    <textarea id="note-general" data-section="general"></textarea>
+    <div class="note-status" id="ns-general"></div>
+    <div class="note-sub">We'll get tomato sauce, butter, marmite etc. If you want any other sauces or spreads, list them in the notes box.</div>
+  </div>
+
+  <div class="card notes bfast">
+    <h2>Breakfast</h2>
+    <div class="items">Hashbrowns, eggs, bacon, baked beans, toast etc</div>
+    <label for="note-breakfast">Breakfast alternatives, other items or meal ideas</label>
+    <textarea id="note-breakfast" class="small" data-section="breakfast"></textarea>
+    <div class="note-status" id="ns-breakfast"></div>
+  </div>
+
   <div class="card namecard" id="nameCard">
     <div id="nameEntry">
       <label for="nameInput">Your first name</label>
@@ -139,8 +161,6 @@
 <nav class="jump" id="jump"></nav>
 <main id="trips"></main>
 
-<footer>One vegan in each group, so every meal lists a vegan swap. Check labels on bread, naan, pastry and noodles.</footer>
-
 <div class="savebar">
   <div class="inner">
     <div class="msg" id="saveMsg">Enter your name to vote</div>
@@ -155,57 +175,43 @@ const SUPABASE_KEY = 'sb_publishable_PQ56TeD9EecZ5euh3sHATA_fC69tKU8';
 const TABLE = 'food_votes';
 const NAME_KEY = 'foodPollName';
 
+const NOTES_TABLE = 'food_notes';
+
 const TRIPS = [
   {
     id: 'pc', title: 'Port Charles', sub: 'BBQ · 6 people',
     sections: [
       { id: 'pc-din', title: 'Dinners', pick: 2, meals: [
-        { id: 'pc-1', code: '1', name: 'BBQ burgers + wedges + coleslaw', vegan: 'Vegan patties, vegan buns, slaw with vegan mayo' },
-        { id: 'pc-2', code: '2', name: 'Marinated chicken/steak skewers + corn + foil spuds', vegan: 'Marinated tofu & veg skewers' },
-        { id: 'pc-3', code: '3', name: 'Sausage & onion hot dogs + potato salad', vegan: 'Vegan sausages; potato salad with vegan mayo' },
-        { id: 'pc-4', code: '4', name: 'BBQ steak/chicken fajitas', vegan: 'Marinated tofu or black beans, vegan cheese, guac' },
+        { id: 'pc-d1', name: 'BBQ burgers (meat and vegan patties) w chips and coleslaw' },
+        { id: 'pc-d2', name: 'Skewers (chicken and vegan sausage) w corn and chips' },
+        { id: 'pc-d3', name: 'Sausages (meat and vegan), bread, salad' },
+        { id: 'pc-d4', name: 'Go out for dinner at a local restaurant' },
       ]},
       { id: 'pc-lun', title: 'Lunches', pick: 2, meals: [
-        { id: 'pc-5', code: '5', name: 'Leftover BBQ sausage/patty sandwiches', vegan: 'Leftover vegan sausages/patties' },
-        { id: 'pc-6', code: '6', name: 'Wrap & sandwich bar', vegan: 'Hummus, falafel, vegan cheese & deli slices' },
-        { id: 'pc-7', code: '7', name: 'Snack platter', vegan: 'Hummus, crackers, veg sticks, vegan cheese, fruit' },
+        { id: 'pc-l1', name: 'Leftovers from BBQ' },
+        { id: 'pc-l2', name: 'Pesto pasta salad (chicken or chickpeas)' },
+        { id: 'pc-l3', name: 'Bread bun NZ classic' },
       ]},
-    ],
-    locked: {
-      title: 'Breakfast (locked in)',
-      items: [
-        { name: 'BBQ fry-up', vegan: 'Vegan sausages, tofu scramble, mushrooms, hash browns' },
-        { name: 'Bacon & egg rolls', vegan: 'Vegan sausage or tofu rolls' },
-      ]
-    }
+    ]
   },
   {
     id: 'wt', title: 'Whitianga', sub: 'Stove + oven only · 8–9 people',
     sections: [
       { id: 'wt-din', title: 'Dinners', pick: 3, meals: [
-        { id: 'wt-A', code: 'A', name: 'Chilli con carne + rice + corn chips', vegan: 'Vegan mince or extra beans; vegan cheese' },
-        { id: 'wt-B', code: 'B', name: 'Naan/flatbread pizzas', vegan: 'Vegan cheese + veg toppings on dairy-free bases' },
-        { id: 'wt-C', code: 'C', name: 'Chicken/beef stir-fry noodles', vegan: 'Tofu instead of meat; egg-free noodles' },
-        { id: 'wt-D', code: 'D', name: 'Butter chicken/korma + rice + naan', vegan: 'Chickpea curry with coconut cream; dairy-free naan' },
-        { id: 'wt-E', code: 'E', name: 'Pasta bolognese + garlic bread', vegan: 'Vegan mince or lentil bolognese; garlic bread with vegan butter' },
-        { id: 'wt-F', code: 'F', name: 'Fish & chips night (takeaway)', vegan: 'Chips + battered veg/vegan fish (ask about fryer oil)' },
+        { id: 'wt-d1', name: 'Spaghetti bolognese (mince or tofu mince)' },
+        { id: 'wt-d2', name: 'Butter chicken (chicken or chickpea/tofu) w rice (maybe naans)' },
+        { id: 'wt-d3', name: 'Stir-fry (beef, chicken or tofu) w rice' },
+        { id: 'wt-d4', name: 'Nachos (mince or bean) w chips' },
+        { id: 'wt-d5', name: 'Pizzas (meat and vegan options)' },
+        { id: 'wt-d6', name: 'Burgers (meat and vegan patties) w chips' },
       ]},
       { id: 'wt-lun', title: 'Lunches', pick: 3, meals: [
-        { id: 'wt-G', code: 'G', name: 'Pasta salad', vegan: 'Vinaigrette or vegan mayo dressing' },
-        { id: 'wt-H', code: 'H', name: 'Wrap & sandwich bar', vegan: 'Hummus, falafel, vegan cheese & deli slices' },
-        { id: 'wt-I', code: 'I', name: 'Bakery pies/sausage rolls', vegan: 'Vegan pies / vegan sausage rolls' },
-        { id: 'wt-J', code: 'J', name: 'Snack platter', vegan: 'Hummus, crackers, veg sticks, vegan cheese, fruit' },
-      ]},
-    ],
-    locked: {
-      title: 'Breakfast (locked in)',
-      items: [
-        { name: 'Fry-up', vegan: 'Vegan sausages, tofu scramble, beans, mushrooms' },
-        { name: 'Pancakes', vegan: 'Egg-free batter with plant milk' },
-        { name: 'Bacon & egg rolls', vegan: 'Vegan sausage or tofu rolls' },
-        { name: 'Cereal & toast day', vegan: 'Plant milk + vegan spread' },
-      ]
-    }
+        { id: 'wt-l1', name: 'Pesto pasta salad (chicken or chickpeas)' },
+        { id: 'wt-l2', name: 'Bread bun NZ classic' },
+        { id: 'wt-l3', name: 'Bakery or lunch out at a local cafe' },
+        { id: 'wt-l4', name: 'Wraps w fillings (salami, ham, chicken or falafel and hummus)' },
+      ], extra: 'cooked lunch put in notes box because i sure aint cooking lunches 20 zeffers deep' },
+    ]
   }
 ];
 
@@ -256,20 +262,14 @@ function buildPage(){
             <label class="meal" id="meal-${m.id}">
               <input type="checkbox" value="${m.id}">
               <div class="meal-top">
-                <div class="meal-name"><span class="code">${esc(m.code)}</span>${esc(m.name)}</div>
+                <div class="meal-name">${esc(m.name)}</div>
                 <span class="badge" hidden></span>
               </div>
-              <div class="vegan"><b>Vegan swap:</b> ${esc(m.vegan)}</div>
               <div class="bar"><i></i></div>
               <div class="tally"><span class="n">0 votes</span><span class="who"></span></div>
             </label>`).join('')}
+          ${s.extra ? `<div class="extra-line">${esc(s.extra)}</div>` : ''}
         </div>`).join('')}
-      <div class="sect">
-        <div class="locked">
-          <div class="lk">${esc(t.locked.title)}</div>
-          <ul>${t.locked.items.map(i => `<li>${esc(i.name)}<div class="vegan"><b>Vegan swap:</b> ${esc(i.vegan)}</div></li>`).join('')}</ul>
-        </div>
-      </div>
     </section>`).join('');
 
   document.querySelectorAll('.meal input').forEach(cb => cb.addEventListener('change', onTick));
@@ -438,6 +438,95 @@ function startRealtime(){
   }
 }
 
+// ---------- Shared notes (last save wins) ----------
+const NOTE_SECTIONS = ['general', 'breakfast'];
+const notes = {}; // section -> { el, statusEl, timer, dirty, saving, remote }
+NOTE_SECTIONS.forEach(sec => { notes[sec] = { el: null, statusEl: null, timer: null, dirty: false, saving: false, remote: null }; });
+
+function noteStatus(sec, text, dirty){
+  const st = notes[sec].statusEl;
+  st.textContent = text; st.classList.toggle('dirty', !!dirty);
+}
+
+function applyRemoteNote(sec, body){
+  const n = notes[sec];
+  if(document.activeElement === n.el || n.dirty || n.saving){ n.remote = body; return; }
+  n.remote = null;
+  if(n.el.value !== body) n.el.value = body;
+}
+
+async function saveNote(sec){
+  const n = notes[sec];
+  clearTimeout(n.timer); n.timer = null;
+  if(!n.dirty) return;
+  if(!db){ alert('Notes did NOT save: database library did not load.'); return; }
+  const body = n.el.value;
+  n.dirty = false; n.saving = true;
+  noteStatus(sec, 'Saving…');
+  try{
+    const { error } = await db.from(NOTES_TABLE).upsert(
+      { section: sec, body, updated_at: new Date().toISOString() },
+      { onConflict: 'section' }
+    );
+    if(error) throw error;
+    n.remote = null;
+    if(!n.dirty) noteStatus(sec, 'Saved ✓');
+  }catch(e){
+    console.error('Note save failed', e);
+    n.dirty = true;
+    noteStatus(sec, 'Not saved', true);
+    alert('Your notes did NOT save: ' + (e.message || e) + '\nPlease try again.');
+  }finally{
+    n.saving = false;
+    if(!n.dirty && document.activeElement !== n.el && n.remote !== null) applyRemoteNote(sec, n.remote);
+  }
+}
+
+function setupNotes(){
+  NOTE_SECTIONS.forEach(sec => {
+    const n = notes[sec];
+    n.el = $('note-' + sec); n.statusEl = $('ns-' + sec);
+    n.el.addEventListener('input', () => {
+      n.dirty = true;
+      noteStatus(sec, 'Typing…', true);
+      clearTimeout(n.timer);
+      n.timer = setTimeout(() => saveNote(sec), 2000);
+    });
+    n.el.addEventListener('blur', async () => {
+      if(n.dirty) await saveNote(sec);
+      else if(n.remote !== null && !n.saving) applyRemoteNote(sec, n.remote);
+    });
+  });
+}
+
+let notesErrorShown = false;
+async function loadNotes(){
+  if(!db) return;
+  try{
+    const { data, error } = await db.from(NOTES_TABLE).select('section, body');
+    if(error) throw error;
+    (data || []).forEach(r => { if(notes[r.section]) applyRemoteNote(r.section, r.body || ''); });
+    notesErrorShown = false;
+  }catch(e){
+    console.error('Notes load failed', e);
+    if(!notesErrorShown){
+      notesErrorShown = true;
+      alert('Could not load the notes: ' + (e.message || e) + '\nCheck your connection and refresh.');
+    }
+  }
+}
+
+function startNotesRealtime(){
+  try{
+    db.channel('food_notes_live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: NOTES_TABLE }, payload => {
+        const r = payload.new;
+        if(r && notes[r.section]) applyRemoteNote(r.section, r.body || '');
+      })
+      .subscribe();
+  }catch(e){ console.error('Notes realtime failed', e); }
+}
+
 // ---------- Name ----------
 function showName(){
   const has = !!voterName;
@@ -471,12 +560,14 @@ function changeName(){
 // ---------- Boot ----------
 async function boot(){
   buildPage();
+  setupNotes();
   $('nameGo').addEventListener('click', setName);
   $('nameInput').addEventListener('keydown', e => { if(e.key === 'Enter') setName(); });
   $('nameChange').addEventListener('click', changeName);
   $('saveBtn').addEventListener('click', save);
   window.addEventListener('beforeunload', e => {
-    if(voterName && !setsEqual(mine, savedMine)){ e.preventDefault(); e.returnValue = ''; }
+    const notesUnsaved = NOTE_SECTIONS.some(sec => notes[sec].dirty || notes[sec].saving);
+    if((voterName && !setsEqual(mine, savedMine)) || notesUnsaved){ e.preventDefault(); e.returnValue = ''; }
   });
 
   if(!window.supabase){
@@ -490,12 +581,18 @@ async function boot(){
   let stored = '';
   try{ stored = localStorage.getItem(NAME_KEY) || ''; }catch(e){}
   if(await loadAll()) setLive(false, 'Connected');
+  await loadNotes();
   if(stored){ $('nameInput').value = stored; await setName(); }
   else render();
 
   startRealtime();
+  startNotesRealtime();
   // Fallback poll in case realtime isn't available
-  setInterval(async () => { if(document.visibilityState === 'visible' && await loadAll()) render(); }, 20000);
+  setInterval(async () => {
+    if(document.visibilityState !== 'visible') return;
+    if(await loadAll()) render();
+    await loadNotes();
+  }, 20000);
 }
 boot();
 </script>
